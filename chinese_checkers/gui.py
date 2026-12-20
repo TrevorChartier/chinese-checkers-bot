@@ -7,7 +7,7 @@ import math
 import tkinter as tk
 
 from .agent import MinimaxAgent
-from .engine import Board, Coordinate, GameState, IllegalMoveError, Move, Player
+from .engine import Coordinate, GameState, IllegalMoveError, Move, Player
 
 
 @dataclass
@@ -131,17 +131,7 @@ class ChineseCheckersApp:
     _BACKGROUND = "#f7f3ea"
     _RED = "#d9534f"
     _BLUE = "#4285c5"
-    _RED_CAMP = "#f9d8d6"
-    _BLUE_CAMP = "#d9e8f8"
     _NEUTRAL_CAMP = "#e8e1d5"
-    _CAMP_COLORS = (
-        "#edaaaa",
-        "#f2bd72",
-        "#f4dc85",
-        "#b8d99b",
-        "#a8c9e8",
-        "#bea4df",
-    )
     _HIGHLIGHT = "#d69e2e"
     _DESTINATION = "#2f855a"
 
@@ -214,7 +204,6 @@ class ChineseCheckersApp:
         destinations = self.session.selected_destinations
         for position in sorted(board.cells):
             x, y = self._cell_centers[position]
-            fill = self._camp_fill(board, position)
 
             outline = "#9a8f80"
             outline_width = 1
@@ -229,7 +218,7 @@ class ChineseCheckersApp:
                 y - self._hole_radius,
                 x + self._hole_radius,
                 y + self._hole_radius,
-                fill=fill,
+                fill=self._NEUTRAL_CAMP,
                 outline=outline,
                 width=outline_width,
             )
@@ -308,17 +297,6 @@ class ChineseCheckersApp:
         else:
             self._update_status()
         self.status.set(f"Agent moved {move.start} to {move.end}. {self.status.get()}")
-
-    def _camp_fill(self, board: Board, position: Coordinate) -> str:
-        if board.camps:
-            for camp, color in zip(board.camps, self._CAMP_COLORS):
-                if position in camp:
-                    return color
-        if position in board.home_camp(Player.RED):
-            return self._RED_CAMP
-        if position in board.home_camp(Player.BLUE):
-            return self._BLUE_CAMP
-        return self._NEUTRAL_CAMP
 
     def _new_game(self) -> None:
         self.session.reset()
