@@ -14,13 +14,15 @@ from .engine import Coordinate, GameState, IllegalMoveError, Move, Player
 class GameSession:
     """Coordinate human moves, agent moves, and the current game state."""
 
-    state: GameState = field(default_factory=GameState.initial)
-    human_player: Player = Player.RED
+    state: GameState | None = None
+    human_player: Player = Player.BLUE
     agent: MinimaxAgent | None = None
     selected_start: Coordinate | None = None
     last_agent_move: Move | None = None
 
     def __post_init__(self) -> None:
+        if self.state is None:
+            self.state = GameState.initial(first_player=self.human_player)
         if self.agent is None:
             self.agent = MinimaxAgent(_other_player(self.human_player))
         if self.agent.player is self.human_player:
@@ -132,8 +134,8 @@ class ChineseCheckersApp:
     """Render and control a human-vs-agent Chinese Checkers game."""
 
     _BACKGROUND = "#f7f3ea"
-    _RED = "#d9534f"
     _BLUE = "#4285c5"
+    _GREEN = "#55a630"
     _NEUTRAL_CAMP = "#e8e1d5"
     _HIGHLIGHT = "#d69e2e"
     _DESTINATION = "#2f855a"
@@ -234,7 +236,7 @@ class ChineseCheckersApp:
             )
 
         piece_radius = self._hole_radius * 0.82
-        for player, color in ((Player.RED, self._RED), (Player.BLUE, self._BLUE)):
+        for player, color in ((Player.RED, self._GREEN), (Player.BLUE, self._BLUE)):
             for position in sorted(self.session.state.pieces[player]):
                 x, y = self._cell_centers[position]
                 outline = self._HIGHLIGHT if position == selected else "#4a4035"

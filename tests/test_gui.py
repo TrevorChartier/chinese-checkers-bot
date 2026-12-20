@@ -16,13 +16,13 @@ class GameSessionTests(unittest.TestCase):
 
         self.assertIn(move, available)
         self.assertEqual(played, move)
-        self.assertEqual(session.state.current_player, Player.BLUE)
+        self.assertEqual(session.state.current_player, Player.RED)
         self.assertIsNone(session.selected_start)
         self.assertIsNone(session.last_agent_move)
 
     def test_agent_turn_returns_control_to_the_human(self) -> None:
         session = GameSession(
-            agent=MinimaxAgent(Player.BLUE, depth=1),
+            agent=MinimaxAgent(Player.RED, depth=1),
         )
         human_move = session.state.legal_moves()[0]
         session.select_piece(human_move.start)
@@ -30,9 +30,9 @@ class GameSessionTests(unittest.TestCase):
 
         agent_move = session.play_agent_move()
 
-        self.assertIn(agent_move.end, session.state.pieces[Player.BLUE])
-        self.assertNotIn(agent_move.start, session.state.pieces[Player.BLUE])
-        self.assertEqual(session.state.current_player, Player.RED)
+        self.assertIn(agent_move.end, session.state.pieces[Player.RED])
+        self.assertNotIn(agent_move.start, session.state.pieces[Player.RED])
+        self.assertEqual(session.state.current_player, Player.BLUE)
         self.assertEqual(session.state.turn_number, 2)
         self.assertEqual(session.last_agent_move, agent_move)
 
@@ -44,13 +44,26 @@ class GameSessionTests(unittest.TestCase):
 
         session.reset()
 
-        self.assertEqual(session.state, GameState.initial())
+        self.assertEqual(
+            session.state,
+            GameState.initial(first_player=Player.BLUE),
+        )
         self.assertIsNone(session.selected_start)
         self.assertIsNone(session.last_agent_move)
 
     def test_human_and_agent_must_be_different_players(self) -> None:
         with self.assertRaises(ValueError):
-            GameSession(agent=MinimaxAgent(Player.RED))
+            GameSession(agent=MinimaxAgent(Player.BLUE))
+
+    def test_default_session_starts_green_agent_in_the_bottom_camp(self) -> None:
+        session = GameSession()
+
+        self.assertEqual(session.human_player, Player.BLUE)
+        self.assertEqual(session.agent.player, Player.RED)
+        self.assertEqual(
+            session.state.pieces[Player.RED],
+            session.state.board.home_camp(Player.RED),
+        )
 
     def test_invalid_human_destination_is_rejected(self) -> None:
         session = GameSession()
