@@ -18,6 +18,7 @@ class GameSessionTests(unittest.TestCase):
         self.assertEqual(played, move)
         self.assertEqual(session.state.current_player, Player.BLUE)
         self.assertIsNone(session.selected_start)
+        self.assertIsNone(session.last_agent_move)
 
     def test_agent_turn_returns_control_to_the_human(self) -> None:
         session = GameSession(
@@ -33,6 +34,7 @@ class GameSessionTests(unittest.TestCase):
         self.assertNotIn(agent_move.start, session.state.pieces[Player.BLUE])
         self.assertEqual(session.state.current_player, Player.RED)
         self.assertEqual(session.state.turn_number, 2)
+        self.assertEqual(session.last_agent_move, agent_move)
 
     def test_reset_restores_the_opening_position(self) -> None:
         session = GameSession()
@@ -44,6 +46,7 @@ class GameSessionTests(unittest.TestCase):
 
         self.assertEqual(session.state, GameState.initial())
         self.assertIsNone(session.selected_start)
+        self.assertIsNone(session.last_agent_move)
 
     def test_human_and_agent_must_be_different_players(self) -> None:
         with self.assertRaises(ValueError):

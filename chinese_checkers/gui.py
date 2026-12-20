@@ -18,6 +18,7 @@ class GameSession:
     human_player: Player = Player.RED
     agent: MinimaxAgent | None = None
     selected_start: Coordinate | None = None
+    last_agent_move: Move | None = None
 
     def __post_init__(self) -> None:
         if self.agent is None:
@@ -113,6 +114,7 @@ class GameSession:
 
         move = self.agent.choose_move(self.state)
         self.state = self.state.apply_move(move)
+        self.last_agent_move = move
         return move
 
     def reset(self) -> None:
@@ -123,6 +125,7 @@ class GameSession:
             first_player=self.human_player,
         )
         self.clear_selection()
+        self.last_agent_move = None
 
 
 class ChineseCheckersApp:
@@ -202,11 +205,18 @@ class ChineseCheckersApp:
 
         selected = self.session.selected_start
         destinations = self.session.selected_destinations
+        last_agent_move = self.session.last_agent_move
         for position in sorted(board.cells):
             x, y = self._cell_centers[position]
 
             outline = "#9a8f80"
             outline_width = 1
+            if last_agent_move is not None and position == last_agent_move.start:
+                outline = self._HIGHLIGHT
+                outline_width = 3
+            elif last_agent_move is not None and position == last_agent_move.end:
+                outline = self._DESTINATION
+                outline_width = 3
             if position in destinations:
                 outline = self._DESTINATION
                 outline_width = 3
