@@ -1,17 +1,18 @@
-"""Search-based agents for two-player Chinese Checkers."""
+"""Minimax-based Chinese Checkers agent."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 from math import inf
 
-from .engine import (
+from ..engine import (
     Coordinate,
     GameState,
     IllegalMoveError,
     Move,
     Player,
 )
+from .interface import Agent
 
 
 _WIN_SCORE = 1_000_000
@@ -20,7 +21,7 @@ _DISTANCE_SCORE = 10
 
 
 @dataclass(frozen=True)
-class MinimaxAgent:
+class MinimaxAgent(Agent):
     """Choose moves with depth-limited Minimax and alpha-beta pruning.
 
     Args:

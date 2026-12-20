@@ -3,6 +3,7 @@
 import unittest
 
 from chinese_checkers import (
+    Agent,
     Board,
     GameState,
     IllegalMoveError,
@@ -35,6 +36,9 @@ def _state_with_immediate_red_win() -> tuple[GameState, tuple[int, int]]:
 
 
 class MinimaxAgentTests(unittest.TestCase):
+    def test_minimax_implements_agent_interface(self) -> None:
+        self.assertIsInstance(MinimaxAgent(Player.RED), Agent)
+
     def test_depth_must_be_positive_integer(self) -> None:
         with self.assertRaises(ValueError):
             MinimaxAgent(Player.RED, depth=0)

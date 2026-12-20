@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 import math
 import tkinter as tk
 
-from .agent import MinimaxAgent
+from .agents import Agent, MinimaxAgent
 from .engine import Coordinate, GameState, IllegalMoveError, Move, Player
 
 
@@ -16,7 +16,7 @@ class GameSession:
 
     state: GameState | None = None
     human_player: Player = Player.BLUE
-    agent: MinimaxAgent | None = None
+    agent: Agent | None = None
     selected_start: Coordinate | None = None
     last_agent_move: Move | None = None
 
