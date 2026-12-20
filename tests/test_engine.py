@@ -13,6 +13,8 @@ class BoardTests(unittest.TestCase):
         self.assertEqual(len(self.board.cells), 121)
         self.assertEqual(len(self.board.home_camp(Player.RED)), 10)
         self.assertEqual(len(self.board.home_camp(Player.BLUE)), 10)
+        self.assertEqual(len(self.board.camps), 6)
+        self.assertEqual(sum(len(camp) for camp in self.board.camps), 60)
         self.assertEqual(
             self.board.goal_camp(Player.RED),
             self.board.home_camp(Player.BLUE),
@@ -119,7 +121,7 @@ class GameStateTests(unittest.TestCase):
 
     def test_rejects_a_move_that_is_not_generated_for_the_current_state(self) -> None:
         with self.assertRaises(IllegalMoveError):
-            self.state.apply_move(Move((8, 0), (8, 1), ((8, 1),)))
+            self.state.apply_move(Move((8, -4), (8, -3), ((8, -3),)))
 
 
 if __name__ == "__main__":

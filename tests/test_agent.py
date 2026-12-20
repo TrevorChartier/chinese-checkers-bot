@@ -67,11 +67,24 @@ class MinimaxAgentTests(unittest.TestCase):
 
     def test_agent_rejects_a_position_with_no_legal_move(self) -> None:
         board = Board.standard()
+        red_tip = (8, -4)
+        blue_positions = set(board.neighbors(red_tip))
+        for neighbor in tuple(blue_positions):
+            direction = (
+                neighbor[0] - red_tip[0],
+                neighbor[1] - red_tip[1],
+            )
+            landing = (
+                neighbor[0] + direction[0],
+                neighbor[1] + direction[1],
+            )
+            if landing in board.cells:
+                blue_positions.add(landing)
         state = GameState(
             board=board,
             pieces={
-                Player.RED: frozenset({(8, 0)}),
-                Player.BLUE: frozenset({(7, 0), (6, 0)}),
+                Player.RED: frozenset({red_tip}),
+                Player.BLUE: frozenset(blue_positions),
             },
             current_player=Player.RED,
         )

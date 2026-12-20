@@ -8,5 +8,8 @@ version = "0.1.0"
 description = "A Chinese Checkers board engine and playing agent."
 requires-python = ">=3.11"
 
+[project.scripts]
+chinese-checkers-gui = "chinese_checkers.gui:run"
+
 [tool.setuptools.packages.find]
 include = ["chinese_checkers*"]

@@ -57,6 +57,7 @@ class Board:
 
     cells: frozenset[Coordinate]
     home_camps: Mapping[Player, frozenset[Coordinate]]
+    camps: tuple[frozenset[Coordinate], ...] = ()
 
     def __post_init__(self) -> None:
         normalized_cells = frozenset(self.cells)
@@ -64,6 +65,9 @@ class Board:
             player: frozenset(camp)
             for player, camp in self.home_camps.items()
         }
+        normalized_all_camps = tuple(
+            frozenset(camp) for camp in self.camps
+        )
 
         if not normalized_cells:
             raise ValueError("A board must contain at least one playable cell.")
@@ -73,9 +77,19 @@ class Board:
             raise ValueError("Every camp position must be a playable cell.")
         if normalized_camps[Player.RED] & normalized_camps[Player.BLUE]:
             raise ValueError("Player camps must not overlap.")
+        if normalized_all_camps:
+            if len(normalized_all_camps) != 6:
+                raise ValueError("A standard board needs six camps.")
+            if any(len(camp) != 10 for camp in normalized_all_camps):
+                raise ValueError("Every standard camp needs ten positions.")
+            if len(set().union(*normalized_all_camps)) != 60:
+                raise ValueError("Standard camps must not overlap.")
+            if any(not camp <= normalized_cells for camp in normalized_all_camps):
+                raise ValueError("Every camp position must be a playable cell.")
 
         object.__setattr__(self, "cells", normalized_cells)
         object.__setattr__(self, "home_camps", MappingProxyType(normalized_camps))
+        object.__setattr__(self, "camps", normalized_all_camps)
 
     @classmethod
     def standard(cls) -> Board:
@@ -96,7 +110,7 @@ class Board:
         first_camp = {
             (4 + depth, row)
             for depth in range(1, 5)
-            for row in range(depth - 4, 1)
+            for row in range(-4, 1 - depth)
         }
 
         camps = []
@@ -114,6 +128,7 @@ class Board:
         return cls(
             cells=cells,
             home_camps={Player.RED: camps[0], Player.BLUE: camps[3]},
+            camps=tuple(camps),
         )
 
     def home_camp(self, player: Player) -> frozenset[Coordinate]:
